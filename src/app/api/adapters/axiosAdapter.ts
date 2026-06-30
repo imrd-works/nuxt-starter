@@ -40,7 +40,11 @@ function createAxiosClient(): ApiClient {
   });
 
   instance.interceptors.request.use(
-    (config: InternalAxiosRequestConfig) => config,
+    (config: InternalAxiosRequestConfig) => {
+      const token = useUserStore().token;
+      if (token) config.headers.set("Authorization", `Bearer ${token}`);
+      return config;
+    },
     (error: unknown) => Promise.reject(error),
   );
 

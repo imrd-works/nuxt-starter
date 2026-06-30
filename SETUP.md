@@ -133,14 +133,9 @@ const { data } =
 
 **SEO** локализован: `seo/usePageSeo.ts` каждой страницы берёт `title`/`description` из i18n-ключей `<namespace>.seo.*` (геттерами — реагируют на смену языка), а тексты лежат в `pages/<page>/locales/<locale>.json` под ключом `seo`. Единая точка для SEO-функций Nuxt — `@/composables/useSeo`.
 
-**Токен авторизации.** Чтобы добавлять заголовок к запросам, расширьте интерцептор запроса в `src/app/api/adapters/axiosAdapter.ts`:
+**Токен авторизации.** Хранится в cookie через `useCookie("token")` в `useUserStore` (`src/shared/stores/user.ts`) — поэтому авторизация переживает перезагрузку и доступна при SSR (middleware `auth` отрабатывает на сервере). Запросный интерцептор в `axiosAdapter.ts` автоматически подставляет заголовок `Authorization: Bearer <token>`, а при ответе `401` адаптер вызывает `useUserStore().logout()` (что чистит cookie).
 
-```ts
-const token = useUserStore().token;
-if (token) config.headers.Authorization = `Bearer ${token}`;
-```
-
-При ответе `401` адаптер уже вызывает `useUserStore().logout()`.
+Параметры cookie: `maxAge` 7 дней, `sameSite: "lax"`, `secure` в проде. Cookie не `httpOnly` — её читает JS для заголовка; это стандартный для SPA компромисс (уязвимость к XSS). Для более строгой схемы токен ставит бэкенд как `httpOnly`, но тогда JS его не читает и заголовок проставляется иначе.
 
 ---
 

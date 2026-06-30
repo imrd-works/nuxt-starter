@@ -152,7 +152,7 @@ user.isAuthenticated; // computed: есть ли токен
 user.logout(); // очистить
 ```
 
-Стор используется в middleware `auth`/`guest` и в интерцепторе при `401`.
+Стор используется в middleware `auth`/`guest` и в интерцепторе при `401`. Токен хранится в cookie (`useCookie`), поэтому авторизация переживает перезагрузку и работает при SSR; axios-интерцептор сам подставляет его в заголовок `Authorization`. Подробнее — в [SETUP.md](./SETUP.md).
 
 ---
 
